@@ -7,33 +7,31 @@ const app = express();
 app.use(express.json());
 app.use(cors());
 
-// ===== CONEXION MYSQL LOCAL =====
+// ===== CONEXION INTELIGENTE (Detecta si es tu PC o Railway) =====
 const db = mysql.createConnection({
-  host: "127.0.0.1",
-  user: "root",
-  password: "PatriaMod2026!",
-  database: "patria_auth",
-  port: 3306
+  host: process.env.MYSQLHOST || "127.0.0.1",
+  user: process.env.MYSQLUSER || "root",
+  password: process.env.MYSQLPASSWORD || "PatriaMod2026!",
+  database: process.env.MYSQLDATABASE || "patria_auth",
+  port: process.env.MYSQLPORT || 3306
 });
 
 db.connect((err) => {
   if (err) {
-    console.log("❌ Error conectando a MySQL");
-    console.log(err);
+    console.log("❌ Error de conexión. Detalles:");
+    console.log(err.message);
     return;
   }
-
-  console.log("✅ Conectado a MySQL");
+  console.log("✅ Conectado exitosamente a la base de datos");
 });
 
-// ===== PAGINA PRINCIPAL =====
+// ===== PAGINA PRINCIPAL (Para ver si el server está vivo) =====
 app.get("/", (req, res) => {
-  res.send("Patria Auth Server funcionando 🚀");
+  res.send("<h1>Patria Auth Server Online 🚀</h1>");
 });
 
-// ===== VERIFICAR LICENCIA =====
+// ===== VERIFICAR LICENCIA (Lo que usa tu mod) =====
 app.post("/verify", (req, res) => {
-
   const { license, hwid } = req.body;
 
   if (!license) {
@@ -44,7 +42,6 @@ app.post("/verify", (req, res) => {
     "SELECT * FROM licenses WHERE license_key = ?",
     [license],
     (err, results) => {
-
       if (err) {
         console.log(err);
         return res.json({ status: "db_error" });
@@ -56,34 +53,29 @@ app.post("/verify", (req, res) => {
 
       const user = results[0];
 
-      // Primera activación
+      // Si la licencia es nueva y no tiene HWID, se lo asignamos
       if (!user.Hwid) {
-
         db.query(
           "UPDATE licenses SET Hwid=? WHERE license_key=?",
           [hwid, license]
         );
-
         return res.json({ status: "activated" });
       }
 
-      // Licencia usada en otra PC
+      // Si el HWID no coincide con el guardado
       if (user.Hwid !== hwid) {
         return res.json({ status: "different_pc" });
       }
 
-      // Licencia válida
+      // Todo OK
       return res.json({ status: "ok" });
-
     }
   );
 });
 
-// ===== GENERAR LICENCIA =====
+// ===== GENERAR LICENCIA (Lo que usa tu panel web) =====
 app.post("/generate", (req, res) => {
-
   const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
-
   let key = "PATRIAMOD-";
 
   for (let i = 0; i < 12; i++) {
@@ -94,7 +86,6 @@ app.post("/generate", (req, res) => {
     "INSERT INTO licenses (license_key, Hwid) VALUES (?, NULL)",
     [key],
     (err) => {
-
       if (err) {
         console.log(err);
         return res.json({ status: "db_error" });
@@ -104,14 +95,13 @@ app.post("/generate", (req, res) => {
         status: "success",
         license: key
       });
-
     }
   );
 });
 
-// ===== PUERTO =====
-const PORT = 3000;
+// ===== PUERTO DINÁMICO =====
+const PORT = process.env.PORT || 3000;
 
 app.listen(PORT, () => {
-  console.log("🚀 Patria Auth Server corriendo en puerto 3000");
+  console.log(`🚀 Servidor corriendo en el puerto ${PORT}`);
 });
