@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>PatriaMod Key Generator</title>
+</head>
+
+<body>
+
+<h2>Generar Licencia PatriaMod</h2>
+
+<button onclick="generate()">Generar Key</button>
+
+<p id="result"></p>
+
+<script>
+
+async function generate(){
+
+const res = await fetch("http://localhost:3000/generate",{
+method:"POST"
+})
+
+const data = await res.json()
+
+document.getElementById("result").innerText = data.license
+
+}
+
+</script>
+
+</body>
+</html>

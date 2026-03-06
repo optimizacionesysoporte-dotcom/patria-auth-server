@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Patria Launcher</title>
+</head>
+<body>
+  <h1>Patria Launcher</h1>
+
+  <input type="text" id="licenseInput" placeholder="Ingresa tu clave (opcional)">
+  <button id="btnJugar">JUGAR</button>
+
+  <script>
+    const { iniciarJuego } = require("./launcher.js");
+    const boton = document.getElementById("btnJugar");
+    const input = document.getElementById("licenseInput");
+
+    boton.addEventListener("click", () => {
+      iniciarJuego(input.value.trim());
+    });
+  </script>
+</body>
+</html>
